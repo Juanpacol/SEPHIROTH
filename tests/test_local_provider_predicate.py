@@ -12,6 +12,7 @@ from core.config import Settings, is_local_llm_provider
     [
         ("gemini", False),
         ("groq", False),
+        ("meta", False),
         ("ollama", True),
         ("split", True),
     ],

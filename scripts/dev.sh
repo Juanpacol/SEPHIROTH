@@ -8,7 +8,7 @@
 # what AB#67 opened to fix.
 #
 # Usage:
-#   scripts/dev.sh up [local|cloud]   # default: local
+#   scripts/dev.sh up [local|cloud|meta]   # default: local
 #   scripts/dev.sh down
 #   scripts/dev.sh status
 #   scripts/dev.sh doctor             # same as `status`, plus a real
@@ -193,7 +193,7 @@ case "${1:-}" in
   status) cmd_status ;;
   doctor) cmd_status deep ;;
   *)
-    echo "Usage: $0 {up [local|cloud]|down|status|doctor}" >&2
+    echo "Usage: $0 {up [local|cloud|meta]|down|status|doctor}" >&2
     exit 1
     ;;
 esac

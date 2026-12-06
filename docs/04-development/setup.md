@@ -49,6 +49,15 @@ Always test the backend via `http://127.0.0.1:8000` (IPv4). Frontend is on
 **3100** and Postgres on **5433**, because the defaults are occupied by another
 project's containers on this machine.
 
+### Meta Model API (Muse Spark) instead of Gemini
+
+`scripts/dev.sh up meta` runs the stack against Meta's hosted, OpenAI-compatible
+Model API (`config/profiles/meta.env`; put `META_API_KEY` in `.env`). It is a
+**remote** provider: `/health` reports `local_only: false` and patient content
+needs `AI_ALLOW_PHI=true`, unlike the `local` profile. Chat only (no vision
+model). Muse Spark is a reasoning model, so keep `META_MAX_OUTPUT_TOKENS` at
+2048 or more or answers can come back empty.
+
 ### Local LLM (Ollama) instead of Gemini
 
 `scripts/dev.sh` is the one entry point for the whole local stack, in either

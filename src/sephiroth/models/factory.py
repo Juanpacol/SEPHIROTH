@@ -113,6 +113,23 @@ def get_llm_client(model_hint: Optional[str] = None) -> Any:
             )
             return _client
 
+        if settings.llm_provider == "meta":
+            # Same OpenAI-compatible client as Ollama, pointed at Meta's hosted API.
+            # Chat only (no vision model). `describe()` reports it as remote, so
+            # the PHI egress gate (`ai_allow_phi`) applies.
+            _client = OllamaClient(
+                model=settings.meta_model,
+                base_url=settings.meta_base_url,
+                api_key=settings.meta_api_key,
+                max_output_tokens=settings.meta_max_output_tokens,
+                timeout_seconds=settings.meta_timeout_seconds,
+                max_retries=settings.meta_max_retries,
+                max_tool_rounds=settings.llm_max_tool_rounds,
+                rpm_limit=settings.meta_rpm_limit,
+                provider_name="meta",
+            )
+            return _client
+
         if settings.llm_provider == "groq":
             _client = GroqClient(
                 api_key=settings.groq_api_key,

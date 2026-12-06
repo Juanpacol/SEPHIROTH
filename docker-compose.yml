@@ -77,6 +77,12 @@ services:
       LLM_ENABLE_FALLBACK: ${LLM_ENABLE_FALLBACK:-true}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       GROQ_MODEL: ${GROQ_MODEL:-}
+      # Meta Model API (`LLM_PROVIDER=meta`, `scripts/dev.sh up meta`). Defaults match
+      # `Settings.meta_*` on purpose; only the key is secret and comes from `.env`.
+      META_API_KEY: ${META_API_KEY:-}
+      META_BASE_URL: ${META_BASE_URL:-https://api.meta.ai/v1}
+      META_MODEL: ${META_MODEL:-muse-spark-1.3}
+      META_MAX_OUTPUT_TOKENS: ${META_MAX_OUTPUT_TOKENS:-2048}
       DEBUG: "false"
     extra_hosts:
       - "host.docker.internal:host-gateway"

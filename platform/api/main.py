@@ -199,6 +199,7 @@ async def health_check():
         "groq": settings.groq_model,
         "ollama": settings.ollama_model,
         "split": settings.ollama_model,
+        "meta": settings.meta_model,
     }[settings.llm_provider]
     return {
         "status": "healthy",
@@ -218,6 +219,8 @@ def _llm_configured() -> bool:
         return True
     if settings.llm_provider == "groq":
         return bool(settings.groq_api_key)
+    if settings.llm_provider == "meta":
+        return bool(settings.meta_api_key)
     return bool(settings.gemini_api_key)
 
 

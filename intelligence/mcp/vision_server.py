@@ -86,6 +86,8 @@ def _active_vision_model_name(settings: Any) -> str:
         return getattr(settings, "ollama_vision_model", None) or "<none configured>"
     if provider == "groq":
         return settings.groq_vision_model or settings.groq_model
+    if provider == "meta":
+        return "<none configured>"  # chat-only provider, no vision model
     return settings.gemini_vision_model or settings.gemini_model
 
 
@@ -100,6 +102,8 @@ def _provider_hint(settings: Any) -> str:
         return f"Check that `ollama serve` is running and {model_name!r} is pulled."
     if provider == "groq":
         return "Check GROQ_API_KEY and quota."
+    if provider == "meta":
+        return "The meta provider is chat-only; use another provider for image description."
     return "Check GEMINI_API_KEY and quota."
 
 

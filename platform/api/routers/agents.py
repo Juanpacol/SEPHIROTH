@@ -79,6 +79,11 @@ async def _ensure_llm() -> None:
                 f"Groq is not reachable or model '{settings.groq_model}' is unavailable. "
                 "Check GROQ_API_KEY and quota."
             )
+        elif provider == "meta":
+            detail = (
+                f"Meta is not reachable or model '{settings.meta_model}' is unavailable. "
+                "Check META_API_KEY and quota."
+            )
         else:
             detail = (
                 f"Gemini is not reachable or model '{settings.gemini_model}' is unavailable. "
@@ -409,6 +414,7 @@ async def agents_status(
         "groq": settings.groq_model,
         "ollama": settings.ollama_model,
         "split": settings.ollama_model,
+        "meta": settings.meta_model,
     }[provider]
     return {
         "agents": [
