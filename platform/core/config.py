@@ -167,11 +167,13 @@ class Settings(BaseSettings):
     # preserves all pre-Phase-1 behavior, including Groq fallback below.
     # "groq" returns a bare GroqClient, never wrapped the other way around.
     # "ollama" returns a bare OllamaClient — local dev only, no fallback.
+    # "meta" is Meta's hosted Model API (Muse Spark): remote, OpenAI-compatible,
+    # chat only, built on the same client as "ollama" but never "local".
     # "split" does chat/tool-calling on one local Ollama model, vision on
     # another local Ollama model (`ollama_vision_model`), with an optional
     # Groq fallback for chat only — see `VisionChatSplitClient` and the
     # runtime audit's model comparison.
-    llm_provider: Literal["gemini", "groq", "ollama", "split"] = "gemini"
+    llm_provider: Literal["gemini", "groq", "ollama", "split", "meta"] = "gemini"
 
     # May patient-derived content reach a provider outside the deployment?
     #
@@ -250,6 +252,17 @@ class Settings(BaseSettings):
     ollama_timeout_seconds: int = 120
     ollama_max_output_tokens: int = 2048
     ollama_rpm_limit: int = 0
+
+    # Meta Model API (`llm_provider="meta"`) — hosted, OpenAI-compatible. A
+    # reasoning model: it spends output tokens thinking before it answers, so
+    # a low cap (e.g. 600) can return an empty answer. Keep this >= 2048.
+    meta_api_key: Optional[str] = None
+    meta_base_url: str = "https://api.meta.ai/v1"
+    meta_model: str = "muse-spark-1.3"
+    meta_max_output_tokens: int = 2048
+    meta_timeout_seconds: int = 120
+    meta_max_retries: int = 3
+    meta_rpm_limit: int = 0
 
     # docker-compose.yml (AB#70) passes these through as
     # `${OLLAMA_TIMEOUT_SECONDS:-}` so a bare `docker compose up` (no

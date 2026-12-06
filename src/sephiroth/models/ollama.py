@@ -84,7 +84,11 @@ class OllamaClient:
         max_tool_rounds: int = DEFAULT_MAX_TOOL_ROUNDS,
         rpm_limit: int = 0,
         sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
+        provider_name: str = "ollama",
     ):
+        # What traces and logs call this endpoint (`describe().provider`); "meta"
+        # when this OpenAI-compatible client serves Meta's hosted API.
+        self.provider_name = provider_name
         self.model = model
         # Instance-level, not the class default — same opt-in pattern as
         # GroqClient's vision_model (off unless a caller names a real
@@ -559,7 +563,7 @@ class OllamaClient:
         from urllib.parse import urlsplit
 
         return ProviderInfo(
-            provider="ollama",
+            provider=self.provider_name,
             model=self.model,
             vision_model=self.vision_model or "",
             local=_is_local_endpoint(self.base_url),

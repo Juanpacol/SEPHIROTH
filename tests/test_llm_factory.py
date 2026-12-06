@@ -137,3 +137,20 @@ def test_llm_provider_groq_ignores_gemini_key(monkeypatch):
     )
     client = factory_module.get_llm_client()
     assert isinstance(client, GroqClient)
+
+
+def test_meta_provider_returns_remote_client_with_meta_settings(monkeypatch):
+    _reload_settings(monkeypatch, llm_provider="meta", meta_api_key="fake-meta-key")
+    client = factory_module.get_llm_client()
+    assert isinstance(client, OllamaClient)
+    assert client.model == "muse-spark-1.3"
+    assert client.base_url == "https://api.meta.ai/v1"
+    info = client.describe()
+    assert info.provider == "meta"
+    assert info.local is False
+    assert info.endpoint == "api.meta.ai"
+
+
+def test_meta_provider_is_not_a_local_provider(monkeypatch):
+    settings = _reload_settings(monkeypatch, llm_provider="meta", meta_api_key="fake-meta-key")
+    assert settings.is_local_provider is False
