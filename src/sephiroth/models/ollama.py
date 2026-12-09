@@ -482,6 +482,33 @@ class OllamaClient:
         }
 
     @record_llm_call("describe_image")
+    async def _describe_image_remote(
+        self, image_bytes: bytes, mime_type: str, prompt: str, max_output_tokens: int
+    ) -> str:
+        """Vision on a hosted OpenAI-compatible endpoint (e.g. Meta): the image
+        goes in the standard `image_url` data-URI form, not Ollama's native
+        `images` array. The token cap is floored at `self.max_output_tokens`
+        because a reasoning model spends part of it thinking and would
+        otherwise return an empty description."""
+        image_bytes, mime_type = _downscale_for_vision(image_bytes, mime_type)
+        image_b64 = base64.b64encode(image_bytes).decode("ascii")
+        payload = {
+            "model": self.vision_model,
+            "messages": [
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": prompt},
+                        {"type": "image_url", "image_url": {"url": f"data:{mime_type};base64,{image_b64}"}},
+                    ],
+                }
+            ],
+            "max_tokens": max(max_output_tokens, self.max_output_tokens),
+            "temperature": 0.1,
+        }
+        data = await self._post(payload)
+        return (data["choices"][0]["message"].get("content") or "").strip()
+
     async def describe_image(
         self,
         image_bytes: bytes,
@@ -497,6 +524,8 @@ class OllamaClient:
                 "OllamaClient has no vision_model configured — set ollama_vision_model "
                 "and `ollama pull` a vision-capable model."
             )
+        if not _is_local_endpoint(self.base_url):
+            return await self._describe_image_remote(image_bytes, mime_type, prompt, max_output_tokens)
         payload = {
             **self._vision_payload_native(image_bytes, mime_type, prompt, max_output_tokens),
             "stream": False,
@@ -529,6 +558,10 @@ class OllamaClient:
                 "OllamaClient has no vision_model configured — set ollama_vision_model "
                 "and `ollama pull` a vision-capable model."
             )
+        if not _is_local_endpoint(self.base_url):
+            # Hosted endpoint: no native NDJSON stream, so yield the whole description at once.
+            yield await self._describe_image_remote(image_bytes, mime_type, prompt, max_output_tokens)
+            return
         payload = {
             **self._vision_payload_native(image_bytes, mime_type, prompt, max_output_tokens),
             "stream": True,

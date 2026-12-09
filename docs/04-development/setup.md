@@ -54,8 +54,8 @@ project's containers on this machine.
 `scripts/dev.sh up meta` runs the stack against Meta's hosted, OpenAI-compatible
 Model API (`config/profiles/meta.env`; put `META_API_KEY` in `.env`). It is a
 **remote** provider: `/health` reports `local_only: false` and patient content
-needs `AI_ALLOW_PHI=true`, unlike the `local` profile. Chat only (no vision
-model). Muse Spark is a reasoning model, so keep `META_MAX_OUTPUT_TOKENS` at
+needs `AI_ALLOW_PHI=true`, unlike the `local` profile. Chat and image
+description (same multimodal model). Muse Spark is a reasoning model, so keep `META_MAX_OUTPUT_TOKENS` at
 2048 or more or answers can come back empty.
 
 ### Local LLM (Ollama) instead of Gemini

@@ -115,10 +115,11 @@ def get_llm_client(model_hint: Optional[str] = None) -> Any:
 
         if settings.llm_provider == "meta":
             # Same OpenAI-compatible client as Ollama, pointed at Meta's hosted API.
-            # Chat only (no vision model). `describe()` reports it as remote, so
+            # Chat and image description. `describe()` reports it as remote, so
             # the PHI egress gate (`ai_allow_phi`) applies.
             _client = OllamaClient(
                 model=settings.meta_model,
+                vision_model=settings.meta_vision_model,
                 base_url=settings.meta_base_url,
                 api_key=settings.meta_api_key,
                 max_output_tokens=settings.meta_max_output_tokens,
