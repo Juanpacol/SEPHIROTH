@@ -87,7 +87,7 @@ def _active_vision_model_name(settings: Any) -> str:
     if provider == "groq":
         return settings.groq_vision_model or settings.groq_model
     if provider == "meta":
-        return "<none configured>"  # chat-only provider, no vision model
+        return settings.meta_vision_model or "<none configured>"
     return settings.gemini_vision_model or settings.gemini_model
 
 
@@ -103,7 +103,7 @@ def _provider_hint(settings: Any) -> str:
     if provider == "groq":
         return "Check GROQ_API_KEY and quota."
     if provider == "meta":
-        return "The meta provider is chat-only; use another provider for image description."
+        return "Check META_API_KEY and quota, and that META_VISION_MODEL is set."
     return "Check GEMINI_API_KEY and quota."
 
 

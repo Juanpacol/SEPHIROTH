@@ -382,3 +382,45 @@ async def test_describe_image_uses_configured_vision_model():
     message = captured["body"]["messages"][0]
     assert message["content"] == "describe this"
     assert isinstance(message["images"][0], str) and message["images"][0]
+
+
+@pytest.mark.asyncio
+async def test_describe_image_on_hosted_endpoint_uses_openai_image_url_format():
+    captured = {}
+
+    def handler(request):
+        assert request.url.path == "/v1/chat/completions"
+        captured["body"] = json_mod.loads(request.content)
+        return httpx.Response(200, json=_openai_response(content="Pulmonary opacity."))
+
+    client = _make_client(
+        handler,
+        base_url="https://api.meta.ai/v1",
+        vision_model="muse-spark-1.3",
+        max_output_tokens=2048,
+    )
+
+    result = await client.describe_image(
+        image_bytes=_TINY_PNG, mime_type="image/png", prompt="describe this", max_output_tokens=512
+    )
+
+    assert result == "Pulmonary opacity."
+    body = captured["body"]
+    assert body["model"] == "muse-spark-1.3"
+    # A reasoning model needs the larger of the two caps, or it answers empty.
+    assert body["max_tokens"] == 2048
+    parts = body["messages"][0]["content"]
+    assert parts[0] == {"type": "text", "text": "describe this"}
+    assert parts[1]["image_url"]["url"].startswith("data:image/jpeg;base64,")
+
+
+@pytest.mark.asyncio
+async def test_describe_image_stream_on_hosted_endpoint_yields_the_whole_description():
+    def handler(request):
+        return httpx.Response(200, json=_openai_response(content="Normal chest."))
+
+    client = _make_client(handler, base_url="https://api.meta.ai/v1", vision_model="muse-spark-1.3")
+
+    chunks = [c async for c in client.describe_image_stream(_TINY_PNG, "image/png", "describe")]
+
+    assert chunks == ["Normal chest."]

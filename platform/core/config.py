@@ -168,7 +168,7 @@ class Settings(BaseSettings):
     # "groq" returns a bare GroqClient, never wrapped the other way around.
     # "ollama" returns a bare OllamaClient — local dev only, no fallback.
     # "meta" is Meta's hosted Model API (Muse Spark): remote, OpenAI-compatible,
-    # chat only, built on the same client as "ollama" but never "local".
+    # chat + image description, built on the same client as "ollama" but never "local".
     # "split" does chat/tool-calling on one local Ollama model, vision on
     # another local Ollama model (`ollama_vision_model`), with an optional
     # Groq fallback for chat only — see `VisionChatSplitClient` and the
@@ -259,6 +259,8 @@ class Settings(BaseSettings):
     meta_api_key: Optional[str] = None
     meta_base_url: str = "https://api.meta.ai/v1"
     meta_model: str = "muse-spark-1.3"
+    # Image description goes to the same multimodal model; None turns vision off.
+    meta_vision_model: Optional[str] = "muse-spark-1.3"
     meta_max_output_tokens: int = 2048
     meta_timeout_seconds: int = 120
     meta_max_retries: int = 3
