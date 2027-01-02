@@ -27,6 +27,12 @@ class _FrozenDateTime(datetime):
     the dependency on when the suite happens to run, permanently."""
 
     @classmethod
+    def __get_pydantic_core_schema__(cls, source, handler):
+        # FastAPI builds a route's fields on first use, which can happen while
+        # `datetime` is patched with this class. Validate it as a datetime.
+        return handler(datetime)
+
+    @classmethod
     def now(cls, tz=None):
         frozen = datetime(2026, 1, 15, 12, 0, tzinfo=timezone.utc)
         return frozen if tz is not None else frozen.replace(tzinfo=None)
