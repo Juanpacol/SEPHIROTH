@@ -43,7 +43,7 @@ pillow>=13.0.0
 boto3>=1.44.19
 
 # Documents & reports
-pypdf>=6.21.4               # PDF text extraction (clinical note upload)
+pypdf>=7.2.0               # PDF text extraction (clinical note upload)
 reportlab>=5.1.3           # Consultation PDF export
 python-multipart>=0.0.34  # FastAPI multipart parsing (file uploads)
 
